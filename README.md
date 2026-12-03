@@ -49,6 +49,8 @@ Staff and clients read the same booking and studio records. A record created in 
 
 The failure I described no longer happens. The reference is verified before a booking is treated as paid, so money moving and a booking staying pending cannot come apart that way again.
 
+**What is not yet true.** Crediting a wallet saves the balance and writes the ledger row as two separate steps, with no transaction around them and no row lock. At the volumes this platform has carried the two have not diverged, and the code does not claim they cannot. Wrapping both in one transaction with a row lock is the fix, and it has not been applied.
+
 ## What it proves
 
 When the money and the record of the money are built as one thing, a business stops reconciling by hand and starts trusting its own balance.
