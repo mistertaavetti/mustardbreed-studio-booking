@@ -1,8 +1,8 @@
 # Mustard Breed: Studio Booking Platform (Frontend)
 
-> Case study: the studio booking and wallet platform, with the frontend as the primary scope.
+> Case study: a studio booking and wallet platform, assembled from three independently built applications.
 > Live at [mustardbreed.com](https://www.mustardbreed.com).
-> **Code is proprietary; this repo documents the build.** Scope note: the frontend was the primary scope, and the backend and admin applications were built collaboratively with the wider team, so API contract clarity still mattered as much as the UI.
+> **Code is proprietary; this repo documents the build.** Scope note: **three applications, built independently:** the storefront frontend, the Laravel backend, and the admin console. I built the frontend, and the integration into a single working platform is the part that was mine. Contract clarity mattered as much as the UI.
 
 ---
 
@@ -26,7 +26,7 @@ I built a client app where someone can see studio availability, book a session, 
 
 The payment path is the part that matters. It runs in two steps: initialize at the provider, then verify the returned reference before anything is credited. Until verification succeeds, the balance is unchanged and no ledger row is written. A forged reference is refused. A reference already used is refused rather than credited a second time. An abandoned checkout leaves the account exactly as it was.
 
-The backend and admin applications were built collaboratively with the wider team. My part was the money path and the admin surface: the admin is a standalone console over the same records the website reads. One truth, both sides.
+Three applications, built independently: the storefront frontend, the Laravel backend, and the admin console. I built the frontend and integrated the three into one platform, so a change on one side shows on the others, sessions and money behave the same across the seams, and the console works against the same records the site reads. One truth, both sides.
 
 ```mermaid
 graph LR
