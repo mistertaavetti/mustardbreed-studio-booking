@@ -1,83 +1,62 @@
-# Mustard Breed — Studio Booking Platform (Frontend)
+# Mustard Breed: Studio Booking Platform (Frontend)
 
-> Case study: the frontend for a studio booking platform with a wallet system — booking flows, wallet dashboards, and role-based interfaces built against a separate backend team.
+> Case study: the studio booking and wallet frontend, built against a backend owned by a separate team.
 > Live at [mustardbreed.com](https://www.mustardbreed.com).
-> **Code is proprietary; this repo documents the build.** Scope note: this was a **frontend-only** engagement — the Laravel backend was built by a separate team, so API contract clarity was as important as the UI.
+> **Code is proprietary; this repo documents the build.** Scope note: this was a **frontend-only** engagement, the Laravel backend was built by a separate team, so API contract clarity mattered as much as the UI.
 
 ---
 
-## Context
+## The business
 
-| | |
-|---|---|
-| **Client** | Mustard Breed (studio booking / mentorship platform) |
-| **Role** | Frontend developer |
-| **Timeline** | 2024 — present (pro-bono, ongoing) |
+Mustard Breed is a studio business renting recording rooms by the session. A client books a block of hours, pays for it, and holds a balance with the studio that they draw on as sessions are used. Mentoring runs alongside the rooms. Money here moves in small amounts, often, and every movement has to land against the right booking.
 
-## Problem
+## What was broken or missing
 
-Mustard Breed needed a complete web frontend for a multi-sided platform: clients booking studio time, a wallet system holding balances and transaction history, mentorship session booking, a blog, newsletter signup, and an admin dashboard — all rendered from a backend another team owned. The frontend had to be robust against an API that was evolving in parallel.
+Two problems, and they fed each other.
 
-## Architecture
+Booking ran on people talking to people. There was no self-service view of which rooms were free, so availability lived in the head of whoever was at the desk. A booking waited on that person being reachable and willing to confirm it. That sets a ceiling on sessions sold in a week: how many conversations one person can hold.
 
+The second problem was money: a balance existed, a transaction history existed, and nothing guaranteed the two agreed. A balance could move without the ledger accounting for every movement, so nobody could tell from the record alone why a balance was the number it was. Staff and clients also read different data models. The admin side kept its own, so a record created by staff might not appear where the client was looking, and the two sides could hold different truths about the same booking.
+
+One failure I saw: a payment completed at the provider and the booking stayed pending. The reference the provider returned had been stored and never checked. The client's money had moved and nothing had been delivered.
+
+## What was built
+
+I built a client app where someone can see studio availability, book a session, pay for it, and read their own wallet with a balance and a transaction history.
+
+The payment path is the part that matters. It runs in two steps: initialize at the provider, then verify the returned reference before anything is credited. Until verification succeeds, the balance is unchanged and no ledger row is written. A forged reference is refused. A reference already used is refused rather than credited a second time. An abandoned checkout leaves the account exactly as it was.
+
+The API was originally another team's. I took ownership of the money path and the admin surface, and rebuilt the admin as a standalone console over the same records the website reads. One truth, both sides.
+
+```mermaid
+graph LR
+    A[Client books a session] --> B[Initialize at the provider]
+    B --> C[Client returns with a reference]
+    C --> D{Verify that reference}
+    D -->|Fails, forged, replayed or abandoned| E[Nothing changes, no balance, no ledger row]
+    D -->|Confirmed| F[Credit the balance]
+    F --> G[Write the ledger row]
+    G --> H[Mark the booking paid]
 ```
-┌──────────────────────────────────────────┐
-│  React 19 SPA (Vite 7, TypeScript 5.9)   │
-│                                          │
-│  Radix UI primitives + Tailwind          │
-│  React Router 7 routing                  │
-│  React Hook Form + Zod validation        │
-│  Recharts (analytics) · TanStack Table   │
-└──────────────────┬───────────────────────┘
-                   │ REST API contract
-                   ▼
-        ┌──────────────────────┐
-        │  Laravel backend     │
-        │  (separate team)     │
-        └──────────────────────┘
-```
 
-### Stack
+## What changed
 
-| Layer | Technology |
-|---|---|
-| Framework | React 19.2, Vite 7.2, TypeScript 5.9 |
-| UI primitives | Radix UI (accessible, unstyled headless components) |
-| Styling | Tailwind CSS 3.4 |
-| Forms | React Hook Form 7 + Zod 4 validation |
-| Routing | React Router 7.13 |
-| Data display | Recharts 2.15 (analytics charts), TanStack Table 8.21 (data tables) |
-| Motion | Framer Motion 12 |
+A booking no longer waits for a person to confirm it. A client can see what is free and take it, at any hour, not only when someone is at the desk.
 
-## What Was Built (Frontend)
+A balance can only move after the provider confirms the money moved. Failed and abandoned attempts change nothing. Forged and replayed references are refused. Every movement that does happen is written to the ledger, so a balance always has a history behind it rather than a number someone has to reconstruct.
 
-- **Studio booking interface** — date/time selection and studio availability display
-- **Wallet dashboard** — balance display and transaction history UI
-- **Payment UI** — payment form integration against the backend's payment API
-- **Mentorship interface** — session booking forms and click-tracking UI
-- **Blog frontend and newsletter signup** — content display and subscription forms
-- **Admin dashboard UI** — analytics display and management interfaces
-- **Role-based UI adaptations** — client vs admin interface variants driven by the authenticated role
+Staff and clients read the same booking and studio records. A record created in the console is the record the client sees.
 
-## Key Technical Decisions
+The failure I described no longer happens. The reference is verified before a booking is treated as paid, so money moving and a booking staying pending cannot come apart that way again.
 
-| Decision | Rationale | Trade-off |
-|---|---|---|
-| Radix UI primitives | Accessibility (keyboard nav, focus management, ARIA) handled by the primitive layer | Composition effort vs a pre-styled component library |
-| Zod schemas as the API contract boundary | Shared validation schemas for forms and API responses catch contract drift between two teams | Schemas must be maintained as the backend evolves |
-| React Router 7 over a framework | Client-side SPA fit the backend-rendered-API architecture | No SSR — a deliberate trade for a gated app where SEO doesn't matter |
-| React Hook Form + Zod | Complex multi-field booking and payment forms with cheap re-renders | Learning curve on resolver wiring, negligible after setup |
+## What it proves
 
-## What I'd Do Differently
-
-- **Contract tests earlier.** With two teams on either side of an API, response-format assumptions broke more than once — generated types or contract tests from week one would have paid for themselves.
-- **Storybook (or equivalent) for the component library.** Much of the UI was built ahead of stable API access; isolated component states would have decoupled UI progress from backend bandwidth.
-- **Formal API-contract document.** Coordination happened ad hoc; a versioned OpenAPI spec would have made the cross-team boundary explicit.
+When the money and the record of the money are built as one thing, a business stops reconciling by hand and starts trusting its own balance.
 
 ## Evidence
 
 - **Live site:** [mustardbreed.com](https://www.mustardbreed.com)
-- **Screenshots:** available on request.
+- **Walkthrough:** the built application and its admin console can be walked through on request.
 
 ---
 
