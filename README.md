@@ -2,7 +2,7 @@
 
 > Case study: a studio booking and wallet platform, assembled from three independently built applications.
 > Live at [mustardbreed.com](https://www.mustardbreed.com).
-> **Code is proprietary; this repo documents the build.** Scope note: **three applications, built independently:** the storefront frontend, the Laravel backend, and the admin console. I built the frontend, and the integration into a single working platform is the part that was mine. Contract clarity mattered as much as the UI.
+> **Code is proprietary; this repo documents the build.** Scope note: **three applications, from three places:** a client site I built, a console rebuilt onto the same records after being built for a different business, and an API from another team that I carried the payment path through end to end. Joining the three is the part that was mine. Contract clarity mattered as much as the UI.
 
 ---
 
@@ -26,7 +26,7 @@ I built a client app where someone can see studio availability, book a session, 
 
 The payment path is the part that matters. It runs in two steps: initialize at the provider, then verify the returned reference before anything is credited. Until verification succeeds, the balance is unchanged and no ledger row is written. A forged reference is refused. A reference already used is refused rather than credited a second time. An abandoned checkout leaves the account exactly as it was.
 
-Three applications, built independently: the storefront frontend, the Laravel backend, and the admin console. I built the frontend and integrated the three into one platform, so a change on one side shows on the others, sessions and money behave the same across the seams, and the console works against the same records the site reads. One truth, both sides.
+Three applications arrived from three places, each with its own history. I built the client site. The console had been built for a different business. I rebuilt the console against the same records the site reads, so staff and clients now work one set of bookings rather than two. I carried the payment path end to end through an API another team built, so the money side runs the same way on either side. Joining the three was work of its own: a change on one side shows on the others, and sessions and money behave the same across the seams. One truth, both sides.
 
 ```mermaid
 graph LR
