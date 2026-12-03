@@ -1,8 +1,8 @@
 # Mustard Breed: Studio Booking Platform (Frontend)
 
-> Case study: the studio booking and wallet frontend, built against a backend owned by a separate team.
+> Case study: the studio booking and wallet platform, with the frontend as the primary scope.
 > Live at [mustardbreed.com](https://www.mustardbreed.com).
-> **Code is proprietary; this repo documents the build.** Scope note: this was a **frontend-only** engagement, the Laravel backend was built by a separate team, so API contract clarity mattered as much as the UI.
+> **Code is proprietary; this repo documents the build.** Scope note: the frontend was the primary scope, and the backend and admin applications were built collaboratively with the wider team, so API contract clarity still mattered as much as the UI.
 
 ---
 
@@ -26,7 +26,7 @@ I built a client app where someone can see studio availability, book a session, 
 
 The payment path is the part that matters. It runs in two steps: initialize at the provider, then verify the returned reference before anything is credited. Until verification succeeds, the balance is unchanged and no ledger row is written. A forged reference is refused. A reference already used is refused rather than credited a second time. An abandoned checkout leaves the account exactly as it was.
 
-The API was originally another team's. I took ownership of the money path and the admin surface, and rebuilt the admin as a standalone console over the same records the website reads. One truth, both sides.
+The backend and admin applications were built collaboratively with the wider team. My part was the money path and the admin surface: the admin is a standalone console over the same records the website reads. One truth, both sides.
 
 ```mermaid
 graph LR
