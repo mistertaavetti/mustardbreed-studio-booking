@@ -1,4 +1,4 @@
-# Mustard Breed: Studio Booking Platform (Frontend)
+# Mustard Breed: Studio Booking Platform
 
 > Case study: a studio booking and wallet platform, assembled from three independently built applications.
 > Live at [mustardbreed.com](https://www.mustardbreed.com).
